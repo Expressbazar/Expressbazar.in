@@ -1,0 +1,904 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express Bazar - Online Shopping</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body {
+  background:#fffdf5;
+  color:#171717;
+}
+
+/* TOP CONTACT BAR */
+.topbar {
+  background:#171717;
+  color:white;
+  padding:9px 5%;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:13px;
+}
+
+.topbar a {
+  color:#FFD500;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+/* HEADER */
+header {
+  background:#FFD500;
+  padding:17px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.logo {
+  font-size:25px;
+  font-weight:900;
+}
+
+.logo span {
+  background:#171717;
+  color:#FFD500;
+  padding:5px;
+  border-radius:5px;
+}
+
+.admin-btn {
+  background:#171717;
+  color:#FFD500;
+  padding:11px 16px;
+  border:0;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* HERO */
+.hero {
+  background:#171717;
+  color:white;
+  text-align:center;
+  padding:45px 15px;
+}
+
+.hero h1 {
+  color:#FFD500;
+  font-size:30px;
+  margin-bottom:12px;
+}
+
+.hero p {
+  color:#ddd;
+}
+
+/* SEARCH */
+.search-box {
+  max-width:650px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.search-box input {
+  width:100%;
+  padding:15px;
+  border:2px solid #FFD500;
+  border-radius:9px;
+  font-size:16px;
+  outline:none;
+}
+
+/* SECTIONS */
+.section {
+  padding:20px 5%;
+}
+
+.section-title {
+  font-size:23px;
+  border-left:6px solid #FFD500;
+  padding-left:12px;
+  margin-bottom:20px;
+}
+
+/* CATEGORIES */
+.categories {
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:12px;
+}
+
+.category {
+  background:white;
+  border:1px solid #ddd;
+  padding:12px 20px;
+  border-radius:25px;
+  white-space:nowrap;
+  cursor:pointer;
+}
+
+.category.active {
+  background:#FFD500;
+  border-color:#FFD500;
+  font-weight:bold;
+}
+
+/* PRODUCT GRID */
+.products {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.product {
+  background:white;
+  border:1px solid #e8e8e8;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  min-width:0;
+}
+
+/* FULL PRODUCT IMAGE */
+.product-image {
+  width:100%;
+  height:210px;
+  background:#f7f7f7;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:8px;
+}
+
+.product-image img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.product-info {
+  padding:13px;
+}
+
+.product-info h3 {
+  font-size:16px;
+  margin-bottom:8px;
+  overflow-wrap:anywhere;
+}
+
+.price {
+  font-size:20px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.tag {
+  display:inline-block;
+  background:#fff2b3;
+  padding:5px 8px;
+  font-size:11px;
+  border-radius:4px;
+}
+
+.view-btn {
+  width:100%;
+  background:#FFD500;
+  color:#171717;
+  border:none;
+  padding:11px;
+  border-radius:6px;
+  margin-top:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.delete-btn {
+  background:#d93025;
+  color:white;
+  border:0;
+  padding:8px 12px;
+  border-radius:5px;
+  margin-top:8px;
+  cursor:pointer;
+  display:none;
+}
+
+.admin-mode .delete-btn {
+  display:inline-block;
+}
+
+/* ADMIN PANEL */
+#adminPanel {
+  display:none;
+  background:white;
+  border:2px solid #FFD500;
+  border-radius:12px;
+  padding:20px;
+  margin:20px 5%;
+}
+
+#adminPanel h2 {
+  margin-bottom:17px;
+}
+
+#adminPanel input,
+#adminPanel select {
+  width:100%;
+  padding:13px;
+  margin-bottom:13px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:15px;
+}
+
+.add-btn {
+  background:#FFD500;
+  padding:14px;
+  border:0;
+  border-radius:6px;
+  width:100%;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.logout-btn {
+  background:#171717;
+  color:white;
+  padding:12px;
+  border:0;
+  border-radius:6px;
+  width:100%;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+/* LOGIN */
+#loginBox {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  z-index:100;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.login-content {
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  width:100%;
+  max-width:350px;
+}
+
+.login-content h2 {
+  margin-bottom:18px;
+}
+
+.login-content input {
+  width:100%;
+  padding:13px;
+  margin-bottom:12px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+.login-content button {
+  width:100%;
+  padding:13px;
+  background:#FFD500;
+  border:0;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.close-btn {
+  margin-top:10px;
+  background:#eee !important;
+}
+
+/* PRODUCT VIEW MODAL */
+#productModal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:90;
+  background:rgba(0,0,0,.8);
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+
+.modal-content {
+  background:white;
+  border-radius:12px;
+  width:100%;
+  max-width:450px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:18px;
+  position:relative;
+}
+
+.modal-content img {
+  width:100%;
+  height:300px;
+  object-fit:contain;
+  background:#f7f7f7;
+  border-radius:8px;
+}
+
+.modal-content h2 {
+  margin:15px 0 8px;
+}
+
+.modal-price {
+  font-size:25px;
+  font-weight:bold;
+  margin:12px 0;
+}
+
+.modal-close {
+  position:absolute;
+  right:12px;
+  top:10px;
+  background:#171717;
+  color:white;
+  border:0;
+  border-radius:50%;
+  width:32px;
+  height:32px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* SUPPORT BUTTON */
+.support-btn {
+  position:fixed;
+  right:18px;
+  bottom:20px;
+  z-index:50;
+  background:#20b85a;
+  color:white;
+  padding:14px 17px;
+  border-radius:40px;
+  text-decoration:none;
+  font-weight:bold;
+  box-shadow:0 3px 12px #aaa;
+}
+
+/* FOOTER */
+footer {
+  background:#171717;
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+  margin-top:35px;
+}
+
+footer h2 {
+  color:#FFD500;
+  margin-bottom:12px;
+}
+
+footer p {
+  margin-top:8px;
+  color:#ddd;
+  font-size:13px;
+}
+
+footer a {
+  color:#FFD500;
+  text-decoration:none;
+}
+
+#noResult {
+  display:none;
+  text-align:center;
+  padding:30px;
+}
+
+@media(min-width:700px) {
+  .products {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:22px;
+  }
+
+  .product-image {
+    height:270px;
+  }
+
+  .hero h1 {
+    font-size:40px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- CONTACT BAR -->
+<div class="topbar">
+  <span>Customer Care:
+    <a href="tel:9339677983">9339677983</a>
+  </span>
+
+  <span>Welcome to Express Bazar</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">EXPRESS <span>BAZAR</span></div>
+
+  <button class="admin-btn" onclick="openAdmin()">
+    ADMIN LOGIN
+  </button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>WELCOME TO EXPRESS BAZAR</h1>
+  <p>Your Shopping Destination</p>
+</section>
+
+<!-- SEARCH -->
+<div class="search-box">
+  <input type="text"
+    id="search"
+    placeholder="🔍 Search products..."
+    oninput="showProducts()">
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div class="login-content">
+    <h2>Admin Login</h2>
+
+    <input type="password"
+      id="password"
+      placeholder="Enter Admin Password">
+
+    <button onclick="login()">LOGIN</button>
+
+    <button class="close-btn" onclick="closeLogin()">
+      CANCEL
+    </button>
+
+    <p id="loginError" style="color:red;margin-top:12px"></p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+
+  <h2>ADD NEW PRODUCT</h2>
+
+  <input type="text"
+    id="pName"
+    placeholder="Product Name">
+
+  <input type="number"
+    id="pPrice"
+    placeholder="Product Price">
+
+  <select id="pCategory">
+    <option value="">Select Category</option>
+    <option>Shirts</option>
+    <option>T-Shirts</option>
+    <option>Jeans</option>
+    <option>Shoes</option>
+    <option>Other</option>
+  </select>
+
+  <label>Upload Product Photo:</label>
+
+  <input type="file"
+    id="pImage"
+    accept="image/*">
+
+  <button class="add-btn" onclick="addProduct()">
+    + ADD PRODUCT
+  </button>
+
+  <button class="logout-btn" onclick="logout()">
+    LOGOUT
+  </button>
+
+  <p style="font-size:12px;color:#777;margin-top:12px">
+    Products are saved in this browser only.
+  </p>
+
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+
+  <h2 class="section-title">SHOP BY CATEGORY</h2>
+
+  <div class="categories">
+
+    <button class="category active"
+      onclick="selectCategory('All',this)">All</button>
+
+    <button class="category"
+      onclick="selectCategory('Shirts',this)">Shirts</button>
+
+    <button class="category"
+      onclick="selectCategory('T-Shirts',this)">T-Shirts</button>
+
+    <button class="category"
+      onclick="selectCategory('Jeans',this)">Jeans</button>
+
+    <button class="category"
+      onclick="selectCategory('Shoes',this)">Shoes</button>
+
+    <button class="category"
+      onclick="selectCategory('Other',this)">Other</button>
+
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section">
+
+  <h2 class="section-title">OUR PRODUCTS</h2>
+
+  <div class="products" id="products"></div>
+
+  <div id="noResult">No products found!</div>
+
+</section>
+
+<!-- PRODUCT DETAIL -->
+<div id="productModal">
+  <div class="modal-content">
+
+    <button class="modal-close"
+      onclick="closeProduct()">×</button>
+
+    <img id="modalImage" alt="Product photo">
+
+    <h2 id="modalName"></h2>
+
+    <div class="modal-price" id="modalPrice"></div>
+
+    <p id="modalCategory"></p>
+
+    <a id="modalCall"
+      href="tel:9339677983"
+      style="display:block;text-align:center;background:#FFD500;
+      padding:13px;margin-top:18px;border-radius:7px;
+      text-decoration:none;color:#171717;font-weight:bold">
+      CONTACT TO ENQUIRE
+    </a>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <h2>EXPRESS BAZAR</h2>
+  <p>Your Shopping Destination</p>
+
+  <p>Customer Support:
+    <a href="tel:9339677983">9339677983</a>
+  </p>
+
+  <p>© 2026 Expressbazar.in All Rights Reserved.</p>
+</footer>
+
+<!-- WHATSAPP SUPPORT -->
+<a class="support-btn"
+  href="https://wa.me/919339677983?text=Hello%20Express%20Bazar%2C%20I%20need%20help."
+  target="_blank"
+  rel="noopener">
+  WhatsApp Support
+</a>
+
+<script>
+
+// ADMIN PASSWORD
+const ADMIN_PASSWORD = "Express.Akash.in";
+
+let isAdmin = false;
+let selectedCategory = "All";
+let products = [];
+
+try {
+  products = JSON.parse(
+    localStorage.getItem("expressProducts") || "[]"
+  );
+
+  if (!Array.isArray(products)) products = [];
+} catch(e) {
+  products = [];
+}
+
+// LOGIN
+function openAdmin() {
+  if(isAdmin) {
+    document.getElementById("adminPanel").style.display="block";
+  } else {
+    document.getElementById("loginBox").style.display="flex";
+  }
+}
+
+function closeLogin() {
+  document.getElementById("loginBox").style.display="none";
+}
+
+function login() {
+  const pass=document.getElementById("password").value;
+
+  if(pass===ADMIN_PASSWORD) {
+    isAdmin=true;
+
+    document.body.classList.add("admin-mode");
+
+    document.getElementById("adminPanel").style.display="block";
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("password").value="";
+    document.getElementById("loginError").innerText="";
+
+    showProducts();
+  } else {
+    document.getElementById("loginError").innerText="Wrong Password!";
+  }
+}
+
+function logout() {
+  isAdmin=false;
+  document.body.classList.remove("admin-mode");
+  document.getElementById("adminPanel").style.display="none";
+  showProducts();
+}
+
+// SAVE
+function saveProducts() {
+  localStorage.setItem(
+    "expressProducts",
+    JSON.stringify(products)
+  );
+}
+
+// COMPRESS PHOTO
+function compressImage(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+
+    reader.onload=e=>{
+      const img=new Image();
+
+      img.onload=()=>{
+        const canvas=document.createElement("canvas");
+
+        let width=img.width;
+        let height=img.height;
+
+        const ratio=Math.min(
+          1,
+          800/Math.max(width,height)
+        );
+
+        width=Math.round(width*ratio);
+        height=Math.round(height*ratio);
+
+        canvas.width=width;
+        canvas.height=height;
+
+        canvas.getContext("2d")
+          .drawImage(img,0,0,width,height);
+
+        resolve(canvas.toDataURL("image/jpeg",0.65));
+      };
+
+      img.onerror=reject;
+      img.src=e.target.result;
+    };
+
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ADD PRODUCT
+async function addProduct() {
+
+  if(!isAdmin) return;
+
+  const name=document.getElementById("pName").value.trim();
+  const price=document.getElementById("pPrice").value;
+  const category=document.getElementById("pCategory").value;
+  const file=document.getElementById("pImage").files[0];
+
+  if(!name || !price || Number(price)<=0 || !category || !file) {
+    alert("Please fill all details and select photo!");
+    return;
+  }
+
+  if(!file.type.startsWith("image/")) {
+    alert("Please select a valid image!");
+    return;
+  }
+
+  try {
+    const image=await compressImage(file);
+
+    const product={
+      id:Date.now(),
+      name:name,
+      price:Number(price),
+      category:category,
+      image:image
+    };
+
+    products.push(product);
+
+    try {
+      saveProducts();
+    } catch(error) {
+      products.pop();
+      alert("Storage full! Try a smaller photo.");
+      return;
+    }
+
+    document.getElementById("pName").value="";
+    document.getElementById("pPrice").value="";
+    document.getElementById("pCategory").value="";
+    document.getElementById("pImage").value="";
+
+    showProducts();
+    alert("Product Added Successfully!");
+
+  } catch(error) {
+    alert("Photo upload failed. Try another image.");
+  }
+}
+
+// DISPLAY PRODUCTS
+function showProducts() {
+
+  const container=document.getElementById("products");
+  const search=document.getElementById("search")
+    .value.toLowerCase();
+
+  container.innerHTML="";
+  let count=0;
+
+  products.forEach(product=>{
+
+    const matchName=product.name.toLowerCase().includes(search);
+
+    const matchCategory=
+      selectedCategory==="All" ||
+      product.category===selectedCategory;
+
+    if(!matchName || !matchCategory) return;
+
+    count++;
+
+    const card=document.createElement("div");
+    card.className="product";
+
+    const imageBox=document.createElement("div");
+    imageBox.className="product-image";
+
+    const img=document.createElement("img");
+    img.src=product.image;
+    img.alt=product.name;
+
+    imageBox.appendChild(img);
+
+    const info=document.createElement("div");
+    info.className="product-info";
+
+    const title=document.createElement("h3");
+    title.textContent=product.name;
+
+    const price=document.createElement("div");
+    price.className="price";
+    price.textContent="₹"+product.price;
+
+    const tag=document.createElement("span");
+    tag.className="tag";
+    tag.textContent=product.category;
+
+    const view=document.createElement("button");
+    view.className="view-btn";
+    view.textContent="VIEW PRODUCT";
+
+    view.onclick=()=>viewProduct(product.id);
+
+    const del=document.createElement("button");
+    del.className="delete-btn";
+    del.textContent="DELETE";
+
+    del.onclick=()=>deleteProduct(product.id);
+
+    info.append(title,price,tag,view,del);
+    card.append(imageBox,info);
+    container.appendChild(card);
+  });
+
+  document.getElementById("noResult").style.display=
+    count===0 ? "block":"none";
+}
+
+// VIEW PRODUCT
+function viewProduct(id) {
+
+  const product=products.find(p=>p.id===id);
+
+  if(!product) return;
+
+  document.getElementById("modalImage").src=product.image;
+  document.getElementById("modalName").textContent=product.name;
+  document.getElementById("modalPrice").textContent="₹"+product.price;
+  document.getElementById("modalCategory").textContent=
+    "Category: "+product.category;
+
+  document.getElementById("productModal").style.display="flex";
+}
+
+function closeProduct() {
+  document.getElementById("productModal").style.display="none";
+}
+
+// CATEGORY
+function selectCategory(category,button) {
+
+  selectedCategory=category;
+
+  document.querySelectorAll(".category").forEach(btn=>{
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  showProducts();
+}
+
+// DELETE
+function deleteProduct(id) {
+
+  if(!isAdmin) return;
+
+  if(confirm("Are you sure you want to delete this product?")) {
+
+    products=products.filter(p=>p.id!==id);
+
+    saveProducts();
+    showProducts();
+  }
+}
+
+// CLOSE MODAL ON OUTSIDE CLICK
+document.getElementById("productModal").onclick=function(e) {
+  if(e.target===this) closeProduct();
+};
+
+showProducts();
+
+</script>
+
+</body>
+  </html>
+  
